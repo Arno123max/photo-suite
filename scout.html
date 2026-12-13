@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PhotoByArno Scout v1.14</title>
+  <title>PhotoByArno Scout v1.15</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
@@ -150,7 +150,7 @@
   <header>
     <h1>PhotoByArno Scout</h1>
     <div class="header-right">
-      <span class="header-badge">v1.14<span class="hb-date"> • Dec 2026</span></span>
+      <span class="header-badge">v1.15<span class="hb-date"> • Dec 2026</span></span>
       <div class="lang" role="group" aria-label="Taal / Language"><button class="lang-btn active" data-lang="nl" onclick="setLang('nl')">NL</button><button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button><button class="lang-btn" data-lang="de" onclick="setLang('de')">DE</button><button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button></div>
     </div>
   </header>
@@ -380,7 +380,7 @@ var show=it.slice(0,40);list.innerHTML=show.map(function(o,i){var nm=o.name||o.l
 return'<li class="find-it" data-i="'+i+'">'+(o.photo?'<img src="'+esc(o.photo)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<span class=find-ph>'+(GROUP_ICON[o.group]||"🔹")+'</span>\'">':'<span class="find-ph">'+(GROUP_ICON[o.group]||"🔹")+"</span>")+'<div class="find-tx"><span class="sp-name">'+esc(nm)+'</span>'+(o.name?' <span class="sp-lat">'+esc(o.latin)+"</span>":"")+'<div class="find-meta">'+esc(meta)+'</div><div class="find-act"><a href="'+esc(o.url)+'" target="_blank" rel="noopener">'+esc(tr("Bekijk waarneming"))+'</a> · <a href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&amp;route='+c.lat.toFixed(5)+"%2C"+c.lng.toFixed(5)+"%3B"+o.lat.toFixed(5)+"%2C"+o.lng.toFixed(5)+'" target="_blank" rel="noopener">'+esc(tr("Route"))+'</a></div></div><span class="sp-count">'+fmtKm(o.km)+"</span></li>"}).join("");
 [].forEach.call(list.querySelectorAll(".find-it"),function(li){li.addEventListener("click",function(e){if(e.target.closest("a"))return;var o=show[+li.dataset.i];if(P.map){P.map.setView([o.lat,o.lng],Math.max(P.map.getZoom(),13));o.mk&&o.mk.openPopup();var m=$("scout-map");m&&m.scrollIntoView({behavior:"smooth",block:"center"})}})});draw(c,show)}
 function draw(c,show){if(!P.map||!window.L)return;P.findLayer||(P.findLayer=L.layerGroup().addTo(P.map));P.findLayer.clearLayers();if(!show.length)return;var pts=[[c.lat,c.lng]];
-show.forEach(function(o,i){var nm=o.name||o.latin;o.mk=L.circleMarker([o.lat,o.lng],{radius:i<5?9:7,color:"#fff",weight:2,fillColor:"#ff7a00",fillOpacity:o.approx?.55:.95,dashArray:o.approx?"3 3":null}).addTo(P.findLayer).bindPopup("<b>"+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+"</b><br>"+esc((o.date?fmtDate(o.date)+" · ":"")+fmtKm(o.km))+(o.approx?"<br>≈ "+esc(tr("ligging bij benadering")):"")+'<br><a href="'+esc(o.url)+'" target="_blank" rel="noopener">'+esc(tr("Bekijk waarneming"))+"</a>");i<5&&pts.push([o.lat,o.lng])});
+show.forEach(function(o,i){var nm=o.name||o.latin;o.mk=L.circleMarker([o.lat,o.lng],{radius:i<5?9:7,color:"#fff",weight:2,fillColor:"#ff7a00",fillOpacity:o.approx?.55:.95,dashArray:o.approx?"3 3":null}).addTo(P.findLayer).bindTooltip(esc(nm.charAt(0).toUpperCase()+nm.slice(1))+" · "+esc((o.date?fmtDate(o.date)+" · ":"")+fmtKm(o.km)),{direction:"top",offset:[0,-8]}).bindPopup("<b>"+esc(nm.charAt(0).toUpperCase()+nm.slice(1))+"</b><br>"+esc((o.date?fmtDate(o.date)+" · ":"")+fmtKm(o.km))+(o.approx?"<br>≈ "+esc(tr("ligging bij benadering")):"")+'<br><a href="'+esc(o.url)+'" target="_blank" rel="noopener">'+esc(tr("Bekijk waarneming"))+"</a>");i<5&&pts.push([o.lat,o.lng])});
 try{P.map.fitBounds(pts,{padding:[30,30],maxZoom:13})}catch(e){}}
 $("find-go").onclick=function(){F.taxon?run():inp.value.trim().length>1&&suggest(inp.value.trim())};
 $("find-period").onchange=$("find-radius").onchange=function(){F.taxon&&run()};
