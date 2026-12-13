@@ -1,0 +1,339 @@
+<!doctype html>
+<!-- © 2026 PhotoByArno · photobyarno.com · Alle rechten voorbehouden. Werkt alleen op photobyarno.com. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhotoByArno Photo Cube v1.0</title>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add('embedded')}catch(e){document.documentElement.classList.add('embedded')}</script>
+<style>
+:root{--green:#2F5D50;--green-d:#244a40;--text:#1d1d1b;--muted:#6f6e69;--bg:#f6f5f2;--card:#ffffff;--line:rgba(0,0,0,.1);--s:min(66vw,330px);--h:calc(var(--s)/2)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html.embedded,html.embedded body{background:transparent}
+html.embedded .top{display:none}
+a{color:var(--green)}
+.offerbar{background:var(--green);color:#fff;font-size:14px;text-align:center;padding:9px 16px;font-weight:600}
+.offerbar b{background:#fff;color:var(--green);border-radius:999px;padding:1px 9px;margin-right:6px}
+.offerbar span{opacity:.85;font-weight:500}
+html.embedded .offerbar{border-radius:12px;margin:0 16px}
+.top{max-width:1080px;margin:0 auto;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;letter-spacing:.14em;font-size:14px;color:var(--text);text-decoration:none}
+.logo span{font-weight:400;font-style:italic;letter-spacing:0;text-transform:none;margin:0 3px}
+.top nav a{font-weight:600;font-size:15px;text-decoration:none}
+.hero{max-width:1080px;margin:0 auto;padding:18px 20px 48px;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+h1{font-size:clamp(34px,5.2vw,56px);line-height:1.04;letter-spacing:-.025em;margin:0 0 16px;font-weight:800}
+.lead{font-size:18px;color:#3c3b37;max-width:30em;margin:0 0 24px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;border:2px solid var(--green)}
+.btn.main{background:var(--green);color:#fff}
+.btn.main:hover{background:var(--green-d);border-color:var(--green-d)}
+.btn.ghost{color:var(--green);background:transparent}
+.btn.ghost:hover{background:rgba(47,93,80,.08)}
+.vf{position:relative;padding:18px 8px 10px}
+.vf i{position:absolute;width:26px;height:26px;border-color:rgba(29,29,27,.55);border-style:solid;border-width:0}
+.vf i:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px}
+.vf i:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px}
+.vf i:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px}
+.vf i:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}
+.vf .exif{position:absolute;left:0;right:0;top:-2px;text-align:center;font:600 11px/1 ui-monospace,Menlo,monospace;color:var(--muted);letter-spacing:.06em}
+.stage{position:relative;width:100%;height:calc(var(--s)*1.6);display:flex;align-items:center;justify-content:center;perspective:1100px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.stage.drag{cursor:grabbing}
+.cube{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;border-radius:12px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#222;box-shadow:inset 0 0 0 2px rgba(20,20,20,.55);cursor:pointer}
+.face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.face .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.face .mark{position:absolute;right:8px;bottom:6px;font:600 10px/1 system-ui,sans-serif;letter-spacing:.04em;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
+.face.empty img,.face.empty .mark{visibility:hidden}
+.face.empty{background:radial-gradient(circle at 50% 45%,#2c2c2a,#141413)}
+.face.empty::after{content:"";position:absolute;inset:7px;border-radius:8px;border:2px dashed rgba(255,255,255,.18)}
+.core{position:absolute;inset:0;background:#141413;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.shadow{position:absolute;left:50%;bottom:5%;width:calc(var(--s)*1.05);height:calc(var(--s)*.16);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),rgba(0,0,0,0));pointer-events:none}
+.hint{position:absolute;left:50%;top:50%;width:150px;height:110px;margin:-55px 0 0 -75px;pointer-events:none;transition:opacity .4s}
+.hint.off{opacity:0}
+.hand{position:absolute;left:96px;top:32px;width:46px;height:46px;animation:swipe 2.6s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+.trail{position:absolute;left:30px;top:52px;width:90px;height:4px;border-radius:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.9));animation:trail 2.6s ease-in-out infinite;transform-origin:right center}
+@keyframes swipe{0%,18%{transform:translateX(0);opacity:0}28%{opacity:1}62%{transform:translateX(-80px);opacity:1}78%,100%{transform:translateX(-80px);opacity:0}}
+@keyframes trail{0%,28%{transform:scaleX(0);opacity:0}62%{transform:scaleX(1);opacity:.9}80%,100%{transform:scaleX(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hand,.trail{animation:none}}
+.under{text-align:center;font-size:13.5px;color:var(--muted);margin-top:10px}
+.under b{color:var(--text)}
+section{max-width:1080px;margin:0 auto;padding:56px 20px}
+.band{background:#ecebe6}
+html.embedded .band{border-radius:18px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 30px;max-width:36em}
+.offers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.offer{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+.offer .vis{aspect-ratio:4/3;background:#1d1d1b;position:relative;overflow:hidden}
+.offer .vis video{width:100%;height:100%;object-fit:cover;display:block}
+.offer .vis.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;background:#1d1d1b}
+.offer .vis.grid img{width:100%;height:100%;object-fit:cover;display:block;border-radius:3px}
+.offer .vis.flip{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:34px;background:linear-gradient(160deg,#2a2f2c,#161816)}
+.offer .vis.flip img{width:40%;aspect-ratio:1;object-fit:cover;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.offer .vis.flip img:last-child{transform:perspective(500px) rotateY(-28deg) scale(.9);opacity:.85}
+.offer .vis.flip span{color:#fff;font-size:22px}
+.offer .body{padding:20px 20px 22px;display:flex;flex-direction:column;flex:1}
+.offer h3{margin:0 0 6px;font-size:20px;letter-spacing:-.01em}
+.offer p{margin:0 0 14px;color:#4a4944;font-size:15px}
+.offer ul{margin:0 0 18px;padding-left:18px;color:#4a4944;font-size:14.5px}
+.offer li{margin:3px 0}
+.price{margin-top:auto;display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.price strong{font-size:26px;letter-spacing:-.02em}
+.price strong s{font-size:17px;color:var(--muted);font-weight:600;margin-right:8px}
+.price span{font-size:13px;color:var(--muted)}
+.offer.pick{border:2px solid var(--green)}
+.tag{position:absolute;left:12px;top:12px;background:var(--green);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;z-index:1}
+.sale{position:absolute;right:12px;top:12px;background:#c8463b;color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;z-index:1}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:st;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:st;padding-top:56px;position:relative}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;border:2px solid var(--green);color:var(--green);font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.steps h3{margin:0 0 4px;font-size:18px}
+.steps p{margin:0;color:#4a4944;font-size:15px}
+.faq{max-width:760px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--green);font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:8px 0 0;color:#4a4944}
+.request{background:var(--green);color:#fff;border-radius:22px;padding:40px 32px;display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.request h2{color:#fff}
+.request p{color:rgba(255,255,255,.85);margin:0 0 6px}
+.request ul{margin:10px 0 0;padding-left:18px;color:rgba(255,255,255,.9)}
+.request .btn{background:#fff;color:var(--green);border-color:#fff;font-size:17px;padding:15px 28px}
+.request .btn:hover{background:#f1efe8}
+.request .side{text-align:center}
+.request .side small{display:block;margin-top:10px;color:rgba(255,255,255,.7)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 20px 40px}
+.fly{position:fixed;inset:0;z-index:20;display:none;perspective:1100px;cursor:pointer}
+.fly.on{display:block}
+.fly .dim{position:absolute;inset:0;background:rgb(12,13,12);opacity:0}
+.pl{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:12px;overflow:hidden;background:#222;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,width,height}
+.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pl .edge{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(20,20,20,.55);pointer-events:none}
+.pl .mark{position:absolute;right:10px;bottom:8px;font:600 11px/1 system-ui,sans-serif;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.fcap{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:16px;opacity:0;padding:0 16px}
+.blocked{padding:60px 16px;text-align:center;color:var(--muted)}
+.blocked a{color:var(--green);font-weight:700}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+@media (max-width:860px){
+ .hero{grid-template-columns:1fr;padding-bottom:36px;gap:6px}
+ .hero .cubebox{order:-1}
+ .offers{grid-template-columns:1fr;max-width:480px}
+ .steps{grid-template-columns:1fr;gap:22px}
+ .request{grid-template-columns:1fr;padding:30px 22px}
+ section{padding:44px 16px}
+ .top{padding:14px 16px}
+ .hero{padding-left:16px;padding-right:16px}
+}
+</style>
+</head>
+<body>
+<div id="page">
+<div class="offerbar" id="offerbar"><b>−50%</b>Launch offer: half price on every cube <span id="offerend">until 31 December 2026</span></div>
+<header class="top">
+  <a class="logo" href="https://www.photobyarno.com" target="_top">PHOTO<span>by</span>ARNO</a>
+  <nav><a href="#request">Contact</a></nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Six photos. One cube. Everyone wants to spin it.</h1>
+    <p class="lead">Turn your best photos into a 3D photo cube: a video for Instagram, or a cube on your own website that visitors spin, tap and zoom.</p>
+    <div class="btns"><a class="btn main" href="#request">Request your cube</a><a class="btn ghost" href="#options">See the options</a></div>
+  </div>
+  <div class="cubebox">
+    <div class="vf"><i></i><i></i><i></i><i></i><div class="exif">f/8 · 1/1250 s · ISO 450</div>
+      <div class="stage" id="stage">
+        <div class="shadow"></div>
+        <div class="cube" id="cube"></div>
+        <div class="hint" id="hint"><div class="trail"></div><svg class="hand" viewBox="0 0 48 48"><path fill="#fff" stroke="#1d1d1b" stroke-width="2" stroke-linejoin="round" d="M19 6c2 0 3.5 1.5 3.5 3.5V22l1-.3V17c0-2 1.5-3.3 3.3-3.3S30 15 30 17v5l.9-.2v-2.6c0-1.9 1.5-3.2 3.2-3.2s3.2 1.4 3.2 3.2V23l.6-.1c0-1.8 1.4-3 3.1-3S44 21.4 44 23v9c0 7-5 12-12 12h-4c-4 0-6.5-1.6-9-5l-7-10c-1.2-1.7-.8-3.8.8-4.9 1.5-1 3.5-.6 4.7.8l3 3.5V9.5C15.5 7.5 17 6 19 6z"/></svg></div>
+      </div>
+    </div>
+    <div class="under"><b>Try it:</b> swipe to spin, tap a photo to zoom</div>
+  </div>
+</div>
+
+<div class="band"><section id="options">
+  <h2>Three ways to use it</h2>
+  <p class="sub">Each cube is made with your own photos and in your style. No account, no app, no subscription.</p>
+  <div class="offers">
+    <article class="offer">
+      <div class="vis"><span class="sale">−50%</span><video src="fotokubus/kubus-video.mp4" poster="fotokubus/kubus-poster.jpg" autoplay muted loop playsinline></video></div>
+      <div class="body">
+        <h3>Cube video</h3>
+        <p>For Instagram posts, Reels and Stories. The cube rolls past all your photos and loops seamlessly.</p>
+        <ul><li>6 photos</li><li>4:5 for your feed and 9:16 for Reels and Stories</li><li>Ready to post</li></ul>
+        <div class="price"><strong class="pr" data-full="15" data-sale="7.50">€15</strong><span>one-off</span></div>
+      </div>
+    </article>
+    <article class="offer pick">
+      <div class="vis flip"><span class="tag">Most popular</span><span class="sale">−50%</span><img src="cube/highlights/1.jpg" alt="Kingfisher"><span>⟳</span><img src="cube/highlights/4.jpg" alt="Full moon"></div>
+      <div class="body">
+        <h3>Photo cube for your website</h3>
+        <p>The cube at the top of this page, on your own site. Visitors spin it and tap to see a photo full screen.</p>
+        <ul><li>Up to 12 photos: each side flips to a second photo</li><li>Zoom with title</li><li>Embed code for any website</li></ul>
+        <div class="price"><strong class="pr" data-full="49" data-sale="24.50">€49</strong><span>one-off</span></div>
+      </div>
+    </article>
+    <article class="offer">
+      <div class="vis grid"><span class="sale">−50%</span><img src="fotokubus/1.jpg" alt="Instagram Studio card"><img src="fotokubus/2.jpg" alt="Photography Suite card"><img src="fotokubus/3.jpg" alt="About card"><img src="fotokubus/4.jpg" alt="Academy card"><img src="fotokubus/5.jpg" alt="Contact card"><img src="fotokubus/6.jpg" alt="Podcast card"></div>
+      <div class="body">
+        <h3>Menu cube</h3>
+        <p>Your website menu as a cube. Each side is a card with your photo and title, and links to a page.</p>
+        <ul><li>6 menu cards designed for you</li><li>A link behind every card</li><li>Includes the cube video</li></ul>
+        <div class="price"><strong class="pr" data-full="79" data-sale="39.50">€79</strong><span>one-off</span></div>
+      </div>
+    </article>
+  </div>
+</section></div>
+
+<section>
+  <h2>How it works</h2>
+  <p class="sub">Three steps, usually within a week.</p>
+  <ol class="steps">
+    <li><h3>Send your photos</h3><p>6 to 12 photos with a short title each. For a menu cube, add the page links.</p></li>
+    <li><h3>I build your cube</h3><p>You get a preview to try out. Small changes are included.</p></li>
+    <li><h3>Use it</h3><p>You receive the video files, or an embed code to paste into your website.</p></li>
+  </ol>
+</section>
+
+<div class="band"><section class="faq">
+  <h2>Questions</h2>
+  <details><summary>Can people spin the cube on Instagram?</summary><p>No, Instagram only shows videos. Post the cube video there and point to your website in your bio or with a link sticker in your Story. On your website visitors can spin it themselves.</p></details>
+  <details><summary>Does it work on my website?</summary><p>Yes. You get a short embed code that works in most website builders, such as WordPress, Wix and JouwWeb.</p></details>
+  <details><summary>Can someone copy my cube?</summary><p>No. Your cube only works on your own website address. Anywhere else it shows a message instead.</p></details>
+  <details><summary>Where are my photos stored?</summary><p>Only on your own website. Visitors don't need an account and nothing is tracked with cookies.</p></details>
+  <details id="faq-offer"><summary>How long does the launch offer run?</summary><p>Until 31 December 2026. Every request sent before the end of that day gets 50% off.</p></details>
+</section></div>
+
+<section id="request">
+  <div class="request">
+    <div>
+      <h2>Request your cube</h2>
+      <p>Tell me which option you'd like. In your message, include:</p>
+      <ul><li>which cube: video, website or menu</li><li>roughly how many photos</li><li>your website address, if you want it on your site</li></ul>
+    </div>
+    <div class="side"><a class="btn" id="req-btn" href="https://www.photobyarno.com/contact" target="_top">Contact me</a><small>I'll reply with the next steps.</small></div>
+  </div>
+</section>
+
+<footer>© 2026 PhotoByArno · photobyarno.com</footer>
+</div>
+
+<div class="fly" id="fly"><div class="dim" id="fdim"></div><div class="pl" id="pl"><img id="plimg" alt=""><div class="edge"></div><div class="mark">photobyarno.com</div></div><div class="fcap" id="fcap"></div></div>
+
+<script>(function(){
+var PBA_HOSTS=['photobyarno.com','www.photobyarno.com','arno123max.github.io'];
+function hostOk(h){h=String(h||'').toLowerCase();return PBA_HOSTS.indexOf(h)>=0||h==='jouwweb.nl'||/\.jouwweb\.nl$/.test(h)}
+function allowed(){if(!hostOk(location.hostname))return false;if(window.self===window.top)return true;
+try{var ao=location.ancestorOrigins;if(ao&&ao.length){for(var i=0;i<ao.length;i++)if(!hostOk(new URL(ao[i]).hostname))return false;return true}}catch(e){}
+try{if(document.referrer)return hostOk(new URL(document.referrer).hostname)}catch(e){}return true}
+var lastH=0;function post(){var pg=document.getElementById('page'),h=Math.ceil(pg?pg.getBoundingClientRect().height:document.body.scrollHeight);if(Math.abs(h-lastH)<2)return;lastH=h;try{window.parent.postMessage({pbaHeight:h},'*')}catch(e){}}
+if(!allowed()){document.getElementById('page').innerHTML='<div class="blocked">This page only works on <a href="https://www.photobyarno.com" target="_top">photobyarno.com</a>.</div>';post();return}
+window.addEventListener('load',post);window.addEventListener('resize',post);setTimeout(post,600);
+document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){setTimeout(post,30)})});
+
+/* GoatCounter (cookieless) */
+var gq=[],gr=false;
+function gc(p,t,e){if(!/^https?:$/.test(location.protocol))return;if(!gr){gq.push([p,t,e]);return}try{window.goatcounter.count({path:p,title:t||p,event:!!e})}catch(x){}}
+window.goatcounter=window.goatcounter||{};window.goatcounter.no_onload=true;window.goatcounter.allow_frame=true;
+if(/^https?:$/.test(location.protocol)){var gs=document.createElement('script');gs.async=true;gs.src='https://gc.zgo.at/count.js';gs.setAttribute('data-goatcounter','https://photobyarno.goatcounter.com/count');gs.setAttribute('data-goatcounter-settings','{"no_onload":true,"allow_frame":true}');gs.onload=function(){gr=true;gq.splice(0).forEach(function(a){gc(a[0],a[1],a[2])})};document.head.appendChild(gs)}
+gc('/photo-cube/home','Photo cube page');
+var reqSeen=false;document.getElementById('req-btn').addEventListener('click',function(){if(reqSeen)return;reqSeen=true;gc('photo-cube/request-click','Photo cube: request clicked',true)});
+
+/* Launch offer: 50% off up to and including 31-12-2026 (Dutch time) */
+var P2={};try{new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(function(x){P2[x.type]=+x.value})}catch(e){var d0=new Date();P2={year:d0.getFullYear(),month:d0.getMonth()+1,day:d0.getDate()}}var nl=new Date(P2.year,P2.month-1,P2.day),saleOn=nl<new Date(2027,0,1);
+var eur=function(v){return'€'+(/\./.test(v)?v.replace('.',','):v)};
+document.querySelectorAll('.pr').forEach(function(p){p.innerHTML=saleOn?'<s>'+eur(p.dataset.full)+'</s>'+eur(p.dataset.sale):eur(p.dataset.full)});
+if(saleOn){var dl=Math.ceil((new Date(2027,0,1)-nl)/864e5);document.getElementById('offerend').textContent=dl<=7?'— only '+dl+(dl===1?' day':' days')+' left':'until 31 December 2026'}
+else{document.getElementById('offerbar').remove();document.getElementById('faq-offer').remove();document.querySelectorAll('.sale').forEach(function(s){s.remove()})}
+
+var PH=[{src:'cube/highlights/1.jpg',full:'cube/highlights/1-full.jpg',title:'Kingfisher'},{src:'cube/highlights/2.jpg',full:'cube/highlights/2-full.jpg',title:'Flamingos'},{src:'cube/highlights/3.jpg',full:'cube/highlights/3-full.jpg',title:'Dragonfly'},{src:'cube/highlights/4.jpg',full:'cube/highlights/4-full.jpg',title:'Full moon'},{src:'cube/highlights/5.jpg',full:'cube/highlights/5-full.jpg',title:'Cabo Girão, Madeira'},{src:'cube/highlights/6.jpg',full:'cube/highlights/6-full.jpg',title:'Forest light'}];
+function qa(ax,ay,az,deg){var a=deg*Math.PI/360,s=Math.sin(a);return[Math.cos(a),ax*s,ay*s,az*s]}
+function qm(a,b){return[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]]}
+function qn(q){var l=Math.hypot(q[0],q[1],q[2],q[3])||1;return[q[0]/l,q[1]/l,q[2]/l,q[3]/l]}
+function qd(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3]}
+function slerp(a,b,t){var d=qd(a,b);if(d<0){b=[-b[0],-b[1],-b[2],-b[3]];d=-d}if(d>.9995)return qn([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t]);var th=Math.acos(d),s=Math.sin(th),u=Math.sin((1-t)*th)/s,v=Math.sin(t*th)/s;return[a[0]*u+b[0]*v,a[1]*u+b[1]*v,a[2]*u+b[2]*v,a[3]*u+b[3]*v]}
+function mat(q){var w=q[0],x=q[1],y=q[2],z=q[3];return[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]}
+function css(R){return'matrix3d('+[R[0][0],R[1][0],R[2][0],0,R[0][1],R[1][1],R[2][1],0,R[0][2],R[1][2],R[2][2],0,0,0,0,1].join(',')+')'}
+function rv(q,v){var R=mat(q);return[R[0][0]*v[0]+R[0][1]*v[1]+R[0][2]*v[2],R[1][0]*v[0]+R[1][1]*v[1]+R[1][2]*v[2],R[2][0]*v[0]+R[2][1]*v[1]+R[2][2]*v[2]]}
+var FACES=[
+{place:'rotateY(0deg)',pq:qa(0,1,0,0),target:qa(0,1,0,0),n:[0,0,1]},
+{place:'rotateY(90deg)',pq:qa(0,1,0,90),target:qa(0,1,0,-90),n:[1,0,0]},
+{place:'rotateX(90deg)',pq:qa(1,0,0,90),target:qa(1,0,0,-90),n:[0,-1,0]},
+{place:'rotateY(180deg)',pq:qa(0,1,0,180),target:qa(0,1,0,180),n:[0,0,-1]},
+{place:'rotateY(-90deg)',pq:qa(0,1,0,-90),target:qa(0,1,0,90),n:[-1,0,0]},
+{place:'rotateX(-90deg)',pq:qa(1,0,0,-90),target:qa(1,0,0,90),n:[0,1,0]}
+];
+var TILT=qm(qa(1,0,0,-17),qa(0,1,0,26)),EMB=document.documentElement.classList.contains('embedded');
+var cube=document.getElementById('cube'),stage=document.getElementById('stage'),hint=document.getElementById('hint');
+var shades=[],faceEls=[],fulls=[];
+PH.forEach(function(p,i){
+var cr=document.createElement('div');cr.className='core';cr.style.transform=FACES[i].place+' translateZ(calc(var(--h) - 2px))';cube.appendChild(cr);
+var d=document.createElement('div');d.className='face';d.dataset.i=i;d.style.transform=FACES[i].place+' translateZ(var(--h))';
+var im=new Image();im.alt=p.title;im.decoding='async';im.src=p.src;im.draggable=false;d.appendChild(im);
+var m=document.createElement('div');m.className='mark';m.textContent='photobyarno.com';d.appendChild(m);
+var sh=document.createElement('div');sh.className='shade';d.appendChild(sh);shades.push(sh);
+cube.appendChild(d);faceEls.push(d);var f=new Image();f.decoding='async';f.src=p.full;fulls.push(f);
+});
+var Q=[1,0,0,0],vx=0,vy=0,drag=null,snap=null,lastAct=performance.now(),started=false,wig=0,busy=false;
+function nearest(q){var R=mat(q),best=0,bd=-9;FACES.forEach(function(f,i){var n=f.n,z=R[2][0]*n[0]+R[2][1]*n[1]+R[2][2]*n[2];if(z>bd){bd=z;best=i}});return best}
+function render(){var M=qm(TILT,qm(qa(0,1,0,wig),Q)),R=mat(M);cube.style.transform=css(R);
+FACES.forEach(function(f,i){var n=f.n,z=R[2][0]*n[0]+R[2][1]*n[1]+R[2][2]*n[2],y=R[1][0]*n[0]+R[1][1]*n[1]+R[1][2]*n[2];shades[i].style.opacity=Math.max(0,Math.min(.55,(1-z)*.32+(y>0?y*.12:0))).toFixed(3)})}
+function goTo(q){snap={from:Q,to:q,t0:performance.now(),dur:520}}
+function snapNearest(){goTo(FACES[nearest(Q)].target)}
+function hideHint(){if(started)return;started=true;hint.classList.add('off');gc('photo-cube/spin','Photo cube spun',true)}
+function tick(now){
+if(snap){var t=Math.min(1,(now-snap.t0)/snap.dur);t=1-Math.pow(1-t,3);Q=slerp(snap.from,snap.to,t);if(t>=1){Q=snap.to;snap=null}}
+else if(!drag&&(Math.abs(vx)>.02||Math.abs(vy)>.02)){Q=qn(qm(qa(1,0,0,-vy),qm(qa(0,1,0,vx),Q)));vx*=.9;vy*=.9;if(Math.abs(vx)<.25&&Math.abs(vy)<.25){vx=vy=0;snapNearest()}}
+var idle=now-lastAct;
+if(!drag&&!snap&&!busy&&idle>2600){var p=((idle-2600)%3400)/3400;wig=p<.45?Math.sin(p/.45*Math.PI*2)*11*(1-p/.45):0}else wig*=.85;
+render();requestAnimationFrame(tick);
+}
+var down=null;
+stage.addEventListener('pointerdown',function(e){if(e.button>0||busy)return;stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0};down={t:performance.now(),face:e.target.closest&&e.target.closest('.face')};snap=null;vx=vy=0;lastAct=performance.now();stage.classList.add('drag')});
+stage.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);if(drag.moved>6)hideHint();vx=dx*.45;vy=dy*.45;Q=qn(qm(qa(1,0,0,-vy),qm(qa(0,1,0,vx),Q)));lastAct=performance.now()});
+function up(){if(!drag)return;var moved=drag.moved;drag=null;stage.classList.remove('drag');lastAct=performance.now();
+if(moved<7&&down&&performance.now()-down.t<400&&down.face){vx=vy=0;var i=+down.face.dataset.i;if(i===nearest(Q))zoom();else{hideHint();goTo(FACES[i].target)}return}
+if(Math.abs(vx)<.25&&Math.abs(vy)<.25){vx=vy=0;snapNearest()}}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+
+var fly=document.getElementById('fly'),fdim=document.getElementById('fdim'),pl=document.getElementById('pl'),plimg=document.getElementById('plimg'),fcap=document.getElementById('fcap');
+var T1=300,T2=520,HOLD=1700,T3=560,T4=300,Z=null;
+function eio(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
+function eout(t){return 1-Math.pow(1-t,3)}
+function ein(t){return t*t*(3-2*t)}
+function lp(a,b,t){return a+(b-a)*t}
+function lv(a,b,t){return[lp(a[0],b[0],t),lp(a[1],b[1],t),lp(a[2],b[2],t)]}
+function place(c,o,w,h,lift,dim,rad){pl.style.width=w+'px';pl.style.height=h+'px';pl.style.borderRadius=rad+'px';
+pl.style.transform='translate(-50%,-50%) translate3d('+c[0].toFixed(2)+'px,'+c[1].toFixed(2)+'px,'+c[2].toFixed(2)+'px) '+css(mat(o));
+pl.style.boxShadow='0 '+(4+lift*22).toFixed(1)+'px '+(6+lift*40).toFixed(1)+'px rgba(0,0,0,'+(.18+lift*.25).toFixed(3)+')';fdim.style.opacity=(dim*.95).toFixed(3)}
+function zoom(){if(busy)return;busy=true;hideHint();lastAct=performance.now();vx=vy=0;wig=0;var k=nearest(Q),tq=FACES[k].target;gc('photo-cube/zoom','Photo cube zoom',true);
+if(snap||Math.abs(qd(Q,tq))<.99999){goTo(tq);setTimeout(function(){start(k)},snap?snap.dur+40:0)}else start(k)}
+function start(k){
+wig=0;Q=FACES[k].target;snap=null;render();
+var s=cube.offsetWidth,h=s/2,sr=stage.getBoundingClientRect(),scx=sr.left+sr.width/2,scy=sr.top+sr.height/2,vw=window.innerWidth,vh=window.innerHeight;
+var Mk=qm(TILT,FACES[k].target),N=rv(Mk,FACES[k].n),C0=[N[0]*h,N[1]*h,N[2]*h],L=s*.32,C1=[C0[0]+N[0]*L,C0[1]+N[1]*L,C0[2]+N[2]*L];
+var f=fulls[k],ar=f&&f.naturalWidth?f.naturalWidth/f.naturalHeight:1,maxH=EMB?Math.min(560,vh*.8):vh*.8,fw=Math.min(vw*.94,maxH*ar,EMB?760:9999),fh=fw/ar,cy=EMB?scy:vh*.46;
+fly.style.perspectiveOrigin=scx+'px '+scy+'px';pl.style.left=scx+'px';pl.style.top=scy+'px';plimg.src=PH[k].src;
+fcap.textContent=PH[k].title;fcap.style.top=(cy+fh/2+14)+'px';
+Z={k:k,t0:performance.now(),s:s,O0:qn(qm(Mk,FACES[k].pq)),C0:C0,C1:C1,E:[vw/2-scx,cy-scy,0],fw:fw,fh:fh,full:f,sw:false};
+faceEls[k].classList.add('empty');fly.classList.add('on');requestAnimationFrame(zstep);
+}
+fly.addEventListener('click',function(){if(!Z)return;var t=performance.now()-Z.t0;if(t>T1+T2*.6&&t<T1+T2+HOLD)Z.t0=performance.now()-(T1+T2+HOLD)});
+function zstep(now){if(!Z)return;var t=now-Z.t0,s=Z.s,I=[1,0,0,0],sl=s*1.05,u,cap=0;
+if(t<T1){u=eout(t/T1);place(lv(Z.C0,Z.C1,u),Z.O0,lp(s,sl,u),lp(s,sl,u),u,0,12)}
+else if(t<T1+T2){u=eio((t-T1)/T2);if(!Z.sw&&Z.full.complete){plimg.src=Z.full.src;Z.sw=true}place(lv(Z.C1,Z.E,u),slerp(Z.O0,I,u),lp(sl,Z.fw,u),lp(sl,Z.fh,u),1,u,lp(12,8,u));cap=Math.max(0,(u-.7)/.3)}
+else if(t<T1+T2+HOLD){place(Z.E,I,Z.fw,Z.fh,1,1,8);cap=1}
+else if(t<T1+T2+HOLD+T3){u=eio((t-T1-T2-HOLD)/T3);place(lv(Z.E,Z.C1,u),slerp(I,Z.O0,u),lp(Z.fw,sl,u),lp(Z.fh,sl,u),1,1-u,lp(8,12,u));cap=Math.max(0,1-u/.3)}
+else if(t<T1+T2+HOLD+T3+T4){u=ein((t-T1-T2-HOLD-T3)/T4);place(lv(Z.C1,Z.C0,u),Z.O0,lp(sl,s,u),lp(sl,s,u),1-u,0,12)}
+else{faceEls[Z.k].classList.remove('empty');fly.classList.remove('on');Z=null;busy=false;lastAct=performance.now();return}
+fcap.style.opacity=cap.toFixed(3);requestAnimationFrame(zstep)}
+requestAnimationFrame(tick);
+})();</script>
+</body>
+</html>
