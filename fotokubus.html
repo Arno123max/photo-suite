@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhotoByArno Photo Cube v1.0</title>
+<title>PhotoByArno Photo Cube v1.1</title>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('embedded')}catch(e){document.documentElement.classList.add('embedded')}</script>
 <style>
 :root{--green:#2F5D50;--green-d:#244a40;--text:#1d1d1b;--muted:#6f6e69;--bg:#f6f5f2;--card:#ffffff;--line:rgba(0,0,0,.1);--s:min(66vw,330px);--h:calc(var(--s)/2)}
@@ -217,7 +217,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 20px 40p
       <p>Tell me which option you'd like. In your message, include:</p>
       <ul><li>which cube: video, website or menu</li><li>roughly how many photos</li><li>your website address, if you want it on your site</li></ul>
     </div>
-    <div class="side"><a class="btn" id="req-btn" href="https://www.photobyarno.com/contact" target="_top">Contact me</a><small>I'll reply with the next steps.</small></div>
+    <div class="side"><a class="btn" id="req-btn" href="https://www.photobyarno.com/contact" target="_top">Email your request</a><small>Opens your email app with everything filled in. I'll reply with the next steps.<br>Prefer a form? Use the <a href="https://www.photobyarno.com/contact" target="_top" style="color:#fff">contact page</a>.</small></div>
   </div>
 </section>
 
@@ -243,7 +243,7 @@ function gc(p,t,e){if(!/^https?:$/.test(location.protocol))return;if(!gr){gq.pus
 window.goatcounter=window.goatcounter||{};window.goatcounter.no_onload=true;window.goatcounter.allow_frame=true;
 if(/^https?:$/.test(location.protocol)){var gs=document.createElement('script');gs.async=true;gs.src='https://gc.zgo.at/count.js';gs.setAttribute('data-goatcounter','https://photobyarno.goatcounter.com/count');gs.setAttribute('data-goatcounter-settings','{"no_onload":true,"allow_frame":true}');gs.onload=function(){gr=true;gq.splice(0).forEach(function(a){gc(a[0],a[1],a[2])})};document.head.appendChild(gs)}
 gc('/photo-cube/home','Photo cube page');
-var reqSeen=false;document.getElementById('req-btn').addEventListener('click',function(){if(reqSeen)return;reqSeen=true;gc('photo-cube/request-click','Photo cube: request clicked',true)});
+(function(){var u='info',d='photobyarno'+'.'+'nl',sub='Photo Cube request',body='Hi Arno,\n\nI would like to request a photo cube.\n\nWhich cube (video / website / menu): \nNumber of photos: \nMy website (if needed): \n\nName: \n';var a=document.getElementById('req-btn');a.href='mailto:'+u+'@'+d+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.removeAttribute('target')})();var reqSeen=false;document.getElementById('req-btn').addEventListener('click',function(){if(reqSeen)return;reqSeen=true;gc('photo-cube/request-click','Photo cube: request clicked',true)});
 
 /* Launch offer: 50% off up to and including 31-12-2026 (Dutch time) */
 var P2={};try{new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Amsterdam',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(function(x){P2[x.type]=+x.value})}catch(e){var d0=new Date();P2={year:d0.getFullYear(),month:d0.getMonth()+1,day:d0.getDate()}}var nl=new Date(P2.year,P2.month-1,P2.day),saleOn=nl<new Date(2027,0,1);
