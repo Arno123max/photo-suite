@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhotoByArno Photo Cube v1.1</title>
+<title>PhotoByArno Photo Cube v1.2</title>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('embedded')}catch(e){document.documentElement.classList.add('embedded')}</script>
 <style>
 :root{--green:#2F5D50;--green-d:#244a40;--text:#1d1d1b;--muted:#6f6e69;--bg:#f6f5f2;--card:#ffffff;--line:rgba(0,0,0,.1);--s:min(66vw,330px);--h:calc(var(--s)/2)}
@@ -235,7 +235,7 @@ try{if(document.referrer)return hostOk(new URL(document.referrer).hostname)}catc
 var lastH=0;function post(){var pg=document.getElementById('page'),h=Math.ceil(pg?pg.getBoundingClientRect().height:document.body.scrollHeight);if(Math.abs(h-lastH)<2)return;lastH=h;try{window.parent.postMessage({pbaHeight:h},'*')}catch(e){}}
 if(!allowed()){document.getElementById('page').innerHTML='<div class="blocked">This page only works on <a href="https://www.photobyarno.com" target="_top">photobyarno.com</a>.</div>';post();return}
 window.addEventListener('load',post);window.addEventListener('resize',post);setTimeout(post,600);
-document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){setTimeout(post,30)})});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;e.preventDefault();var y=Math.round(t.getBoundingClientRect().top+window.pageYOffset);if(window.self!==window.top){try{window.parent.postMessage({pbaScrollTo:y},'*')}catch(x){}try{t.scrollIntoView({behavior:'smooth',block:'start'})}catch(x){t.scrollIntoView()}}else{t.scrollIntoView({behavior:'smooth',block:'start'})}})});document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){setTimeout(post,30)})});
 
 /* GoatCounter (cookieless) */
 var gq=[],gr=false;
